@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="en">
 <head>
@@ -16,8 +17,32 @@ input,select,button{font:inherit;border-radius:9px;padding:11px;border:1px solid
 button{background:#174a7e;color:white;border:0;font-weight:650;cursor:pointer;margin-top:12px}
 button.secondary{background:#e8eef7;color:#173b66}button.danger{background:#a52b36}
 .actions{display:flex;gap:8px;flex-wrap:wrap}.actions button{width:auto;min-width:110px}
-table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:10px 8px;border-bottom:1px solid #e8edf4;white-space:nowrap}
-th{background:#f7f9fc}.table-wrap{overflow-x:auto}
+
+table{
+  width:100%;
+  border-collapse:collapse;
+  font-size:14px;
+  border:1px solid #64748b;
+}
+
+th,td{
+  text-align:left;
+  padding:10px 8px;
+  border:1px solid #64748b;
+  white-space:nowrap;
+}
+
+th{
+  background:#e8eef7;
+  color:#173b66;
+  font-weight:700;
+}
+
+td{
+  background:#ffffff;
+}
+
+.table-wrap{overflow-x:auto}
 .muted{color:#64748b;font-size:13px}.hidden{display:none!important}.status{padding:9px 11px;border-radius:8px;background:#fff7df;color:#744b00;font-size:13px;margin-bottom:12px}
 #message{margin-top:10px;font-size:13px;color:#a52b36}.pill{display:inline-block;padding:4px 8px;border-radius:20px;background:#eaf2fc;color:#174a7e;font-size:12px}
 @media(min-width:700px){.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}}
