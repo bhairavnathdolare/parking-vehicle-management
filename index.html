@@ -1,4 +1,3 @@
-
 <!doctype html>
 <html lang="en">
 <head>
@@ -150,20 +149,17 @@ function render(){
   $("historyManageHead").classList.toggle("hidden",!isAdmin);
 }
 function syncConditionalFields(){
+  $("vehicleTypeOtherWrap").classList.toggle("hidden",$("vehicleType").value!=="Other");
+  $("vehicleTypeOther").required=$("vehicleType").value==="Other";
+  $("partyNameWrap").classList.toggle("hidden",$("purpose").value!=="Unloading");
+}
+function resetForm(){editingId=null;$("vehicleForm").reset();syncConditionalFields();$("formTitle").textContent="Add Vehicle Entry";$("saveBtn").textContent="Save Vehicle";$("cancelEdit").classList.add("hidden");}
+function showAdmin(on){$("adminPanel").classList.toggle("hidden",!on);$("logoutBtn").classList.toggle("hidden",!currentUser);$("liveManageHead").classList.toggle("hidden",!on);$("historyManageHead").classList.toggle("hidden",!on);render();}
 async function loadAdminRole(user){
   const response=await getDocs(query(collection(db,"admins")));
   return response.docs.some(d=>d.id===user.uid && d.data().enabled===true);
 }
 if(configReady){
-function showAdmin(on){
-  $("adminPanel").classList.toggle("hidden",!on);
-  $("loginPanel").classList.toggle("hidden",on);
-  $("showLogin").classList.toggle("hidden",on);
-  $("logoutBtn").classList.toggle("hidden",!currentUser);
-  $("liveManageHead").classList.toggle("hidden",!on);
-  $("historyManageHead").classList.toggle("hidden",!on);
-  render();
-}
   const app=initializeApp(firebaseConfig); auth=getAuth(app); db=getFirestore(app);
   onAuthStateChanged(auth,async user=>{
     currentUser=user; isAdmin=false;
