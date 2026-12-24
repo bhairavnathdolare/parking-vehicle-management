@@ -31,8 +31,8 @@ th{background:#f7f9fc}.table-wrap{overflow-x:auto}
       <div><h2 style="margin:0">Vehicle Register</h2><div class="muted">Public view · Admin can add and manage records</div></div>
       <div style="flex:0 0 150px"><button id="showLogin" class="secondary" style="margin:0">Admin Login</button></div>
     </div>
-    <label for="search">Search by vehicle number or driver name</label>
-    <input id="search" placeholder="Enter vehicle number or driver name">
+    <label for="search">Search Live Vehicles and Vehicle History</label>
+    <input id="search" placeholder="Search by driver name, contact number, vehicle number or party name">
   </section>
 
   <section id="loginPanel" class="panel hidden">
@@ -48,9 +48,12 @@ th{background:#f7f9fc}.table-wrap{overflow-x:auto}
     <form id="vehicleForm">
       <div class="form-grid">
         <div><label for="vehicleNumber">Vehicle Number *</label><input id="vehicleNumber" required maxlength="30" placeholder="e.g. MH12AB1234"></div>
-        <div><label for="vehicleType">Vehicle Type *</label><select id="vehicleType" required><option value="Truck">Truck</option><option value="Container">Container</option></select></div>
+        <div><label for="vehicleType">Vehicle Type *</label><select id="vehicleType" required><option value="Truck">Truck</option><option value="Container">Container</option><option value="Other">Other (Manual Entry)</option></select></div>
+        <div id="vehicleTypeOtherWrap" class="hidden"><label for="vehicleTypeOther">Enter Vehicle Type *</label><input id="vehicleTypeOther" maxlength="50" placeholder="Enter vehicle type"></div>
         <div><label for="driverName">Driver Name *</label><input id="driverName" required maxlength="80" placeholder="Driver name"></div>
+        <div><label for="driverContact">Driver Contact Number *</label><input id="driverContact" type="tel" required maxlength="20" inputmode="tel" placeholder="Driver contact number"></div>
         <div><label for="purpose">Purpose *</label><select id="purpose" required><option value="Loading">Loading</option><option value="Unloading">Unloading</option></select></div>
+        <div id="partyNameWrap" class="hidden"><label for="partyName">Party Name (Material received from)</label><input id="partyName" maxlength="100" placeholder="Enter party name"></div>
         <div><label for="entryDate">Entry Date *</label><input id="entryDate" type="date" required></div>
         <div><label for="entryTime">Entry Time *</label><input id="entryTime" type="time" required></div>
         <div><label for="exitDate">Exit Date</label><input id="exitDate" type="date"></div>
@@ -62,11 +65,18 @@ th{background:#f7f9fc}.table-wrap{overflow-x:auto}
   </section>
 
   <section class="panel">
-    <div class="row" style="align-items:center"><h2 style="margin:0;flex:1">Vehicle List</h2><span id="count" class="pill">0 records</span></div>
-    <div id="notice" class="status">Connect Firebase to enable shared live records. This page is not yet connected to a database.</div>
+    <div class="row" style="align-items:center"><h2 style="margin:0;flex:1">Live Vehicles</h2><span id="liveCount" class="pill">0 records</span></div>
+    <div id="notice" class="status">Connecting to shared vehicle records...</div>
     <div class="table-wrap">
-      <table><thead><tr><th>Vehicle Number</th><th>Type</th><th>Driver</th><th>Purpose</th><th>Entry Date</th><th>Entry Time</th><th>Exit Date</th><th>Exit Time</th><th id="manageHead" class="hidden">Manage</th></tr></thead>
-      <tbody id="vehicleRows"><tr><td colspan="8" class="muted">No records loaded.</td></tr></tbody></table>
+      <table><thead><tr><th>Vehicle Number</th><th>Type</th><th>Driver</th><th>Driver Contact</th><th>Purpose</th><th>Party Name</th><th>Entry Date</th><th>Entry Time</th><th>Exit Date</th><th>Exit Time</th><th id="liveManageHead" class="hidden">Manage</th></tr></thead>
+      <tbody id="liveVehicleRows"><tr><td colspan="11" class="muted">No live vehicles.</td></tr></tbody></table>
+    </div>
+  </section>
+  <section class="panel">
+    <div class="row" style="align-items:center"><h2 style="margin:0;flex:1">Vehicle History</h2><span id="historyCount" class="pill">0 records</span></div>
+    <div class="table-wrap">
+      <table><thead><tr><th>Vehicle Number</th><th>Type</th><th>Driver</th><th>Driver Contact</th><th>Purpose</th><th>Party Name</th><th>Entry Date</th><th>Entry Time</th><th>Exit Date</th><th>Exit Time</th><th id="historyManageHead" class="hidden">Manage</th></tr></thead>
+      <tbody id="historyVehicleRows"><tr><td colspan="11" class="muted">No vehicle history.</td></tr></tbody></table>
     </div>
   </section>
 </main>
@@ -94,17 +104,33 @@ function message(text, error=true){ $("message").textContent=text; $("message").
 function esc(s){return String(s ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function render(){
   const term=$("search").value.trim().toLowerCase();
-  const rows=allRecords.filter(r=>`${r.vehicleNumber} ${r.driverName}`.toLowerCase().includes(term));
-  $("count").textContent=`${rows.length} records`;
-  $("vehicleRows").innerHTML=rows.length?rows.map(r=>`<tr>
-    <td>${esc(r.vehicleNumber)}</td><td>${esc(r.vehicleType)}</td><td>${esc(r.driverName)}</td><td>${esc(r.purpose)}</td>
-    <td>${esc(r.entryDate)}</td><td>${esc(r.entryTime)}</td><td>${esc(r.exitDate||"—")}</td><td>${esc(r.exitTime||"—")}</td>
+  const matches=allRecords.filter(r=>{
+    const searchable=[r.vehicleNumber,r.vehicleType,r.driverName,r.driverContact,r.purpose,r.partyName].join(" ").toLowerCase();
+    return searchable.includes(term);
+  });
+  const live=matches.filter(r=>!(r.exitDate && r.exitTime));
+  const history=matches.filter(r=>Boolean(r.exitDate && r.exitTime));
+  $("liveCount").textContent=`${live.length} records`;
+  $("historyCount").textContent=`${history.length} records`;
+  const rowHtml=r=>`<tr>
+    <td>${esc(r.vehicleNumber)}</td><td>${esc(r.vehicleType)}</td><td>${esc(r.driverName)}</td><td>${esc(r.driverContact||"—")}</td>
+    <td>${esc(r.purpose)}</td><td>${esc(r.partyName||"—")}</td><td>${esc(r.entryDate)}</td><td>${esc(r.entryTime)}</td>
+    <td>${esc(r.exitDate||"—")}</td><td>${esc(r.exitTime||"—")}</td>
     ${isAdmin?`<td><div class="actions"><button class="secondary" data-edit="${r.id}">Edit</button><button class="danger" data-delete="${r.id}">Delete</button></div></td>`:""}
-  </tr>`).join(""):`<tr><td colspan="${isAdmin?9:8}" class="muted">No matching vehicle records.</td></tr>`;
-  $("manageHead").classList.toggle("hidden",!isAdmin);
+  </tr>`;
+  const empty=label=>`<tr><td colspan="${isAdmin?11:10}" class="muted">${label}</td></tr>`;
+  $("liveVehicleRows").innerHTML=live.length?live.map(rowHtml).join(""):empty("No live vehicles found.");
+  $("historyVehicleRows").innerHTML=history.length?history.map(rowHtml).join(""):empty("No vehicle history found.");
+  $("liveManageHead").classList.toggle("hidden",!isAdmin);
+  $("historyManageHead").classList.toggle("hidden",!isAdmin);
 }
-function resetForm(){editingId=null;$("vehicleForm").reset();$("formTitle").textContent="Add Vehicle Entry";$("saveBtn").textContent="Save Vehicle";$("cancelEdit").classList.add("hidden");}
-function showAdmin(on){$("adminPanel").classList.toggle("hidden",!on);$("logoutBtn").classList.toggle("hidden",!currentUser);$("manageHead").classList.toggle("hidden",!on);render();}
+function syncConditionalFields(){
+  $("vehicleTypeOtherWrap").classList.toggle("hidden",$("vehicleType").value!=="Other");
+  $("vehicleTypeOther").required=$("vehicleType").value==="Other";
+  $("partyNameWrap").classList.toggle("hidden",$("purpose").value!=="Unloading");
+}
+function resetForm(){editingId=null;$("vehicleForm").reset();syncConditionalFields();$("formTitle").textContent="Add Vehicle Entry";$("saveBtn").textContent="Save Vehicle";$("cancelEdit").classList.add("hidden");}
+function showAdmin(on){$("adminPanel").classList.toggle("hidden",!on);$("logoutBtn").classList.toggle("hidden",!currentUser);$("liveManageHead").classList.toggle("hidden",!on);$("historyManageHead").classList.toggle("hidden",!on);render();}
 async function loadAdminRole(user){
   const response=await getDocs(query(collection(db,"admins")));
   return response.docs.some(d=>d.id===user.uid && d.data().enabled===true);
@@ -133,10 +159,15 @@ $("loginBtn").onclick=async()=>{
   catch(e){message("Login failed. Check admin email and password.");}
 };
 $("logoutBtn").onclick=async()=>{await signOut(auth);message("Logged out.",false);};
+$("vehicleType").addEventListener("change",syncConditionalFields);
+$("purpose").addEventListener("change",syncConditionalFields);
+syncConditionalFields();
 $("search").addEventListener("input",render);
 $("vehicleForm").addEventListener("submit",async e=>{
   e.preventDefault();if(!isAdmin)return;
-  const data={vehicleNumber:$("vehicleNumber").value.trim().toUpperCase(),vehicleType:$("vehicleType").value,driverName:$("driverName").value.trim(),purpose:$("purpose").value,entryDate:$("entryDate").value,entryTime:$("entryTime").value,exitDate:$("exitDate").value,exitTime:$("exitTime").value,updatedAt:serverTimestamp()};
+  const typeChoice=$("vehicleType").value;
+  const purpose=$("purpose").value;
+  const data={vehicleNumber:$("vehicleNumber").value.trim().toUpperCase(),vehicleType:typeChoice==="Other"?$("vehicleTypeOther").value.trim():typeChoice,vehicleTypeOption:typeChoice,vehicleTypeOther:typeChoice==="Other"?$("vehicleTypeOther").value.trim():"",driverName:$("driverName").value.trim(),driverContact:$("driverContact").value.trim(),purpose,partyName:purpose==="Unloading"?$("partyName").value.trim():"",entryDate:$("entryDate").value,entryTime:$("entryTime").value,exitDate:$("exitDate").value,exitTime:$("exitTime").value,updatedAt:serverTimestamp()};
   try{
     if(editingId)await updateDoc(doc(db,"vehicles",editingId),data);
     else await addDoc(collection(db,"vehicles"),{...data,createdAt:serverTimestamp(),createdBy:currentUser.uid});
@@ -147,7 +178,16 @@ $("cancelEdit").onclick=resetForm;
 $("vehicleRows").addEventListener("click",async e=>{
   const edit=e.target.dataset.edit, del=e.target.dataset.delete;
   if(edit){const r=allRecords.find(x=>x.id===edit);if(!r)return;editingId=edit;
-    for(const k of ["vehicleNumber","vehicleType","driverName","purpose","entryDate","entryTime","exitDate","exitTime"])$(k).value=r[k]||"";
+    $("vehicleNumber").value=r.vehicleNumber||"";
+    const knownType=["Truck","Container"].includes(r.vehicleType)?r.vehicleType:(r.vehicleTypeOption||"Other");
+    $("vehicleType").value=knownType;
+    $("vehicleTypeOther").value=r.vehicleTypeOther||(knownType==="Other"?(r.vehicleType||""):"");
+    $("driverName").value=r.driverName||"";
+    $("driverContact").value=r.driverContact||"";
+    $("purpose").value=r.purpose||"Loading";
+    $("partyName").value=r.partyName||"";
+    for(const k of ["entryDate","entryTime","exitDate","exitTime"])$(k).value=r[k]||"";
+    syncConditionalFields();
     $("formTitle").textContent="Edit Vehicle Entry";$("saveBtn").textContent="Update Vehicle";$("cancelEdit").classList.remove("hidden");window.scrollTo({top:0,behavior:"smooth"});
   }
   if(del && confirm("Delete this vehicle record?")){try{await deleteDoc(doc(db,"vehicles",del));message("Record deleted.",false);}catch(err){message("Could not delete record.");}}
