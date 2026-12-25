@@ -150,16 +150,19 @@ min-width:0;
 <input id="entryDate" type="date" required>
 </div>
 <div>
-<label for="entryTime">Entry Time *</label>
+<label>Entry Date & Time *</label>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
+<input id="entryDate" type="date" required>
 <input id="entryTime" type="time" required>
 </div>
-<div>
-<label for="exitDate">Exit Date</label>
-<input id="exitDate" type="date">
 </div>
+
 <div>
-<label for="exitTime">Exit Time</label>
+<label>Exit Date & Time</label>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
+<input id="exitDate" type="date">
 <input id="exitTime" type="time">
+</div>
 </div>
 </div>
 <div class="actions">
