@@ -55,7 +55,7 @@ td{background:white}
 .pill{display:inline-block;padding:4px 8px;border-radius:20px;background:#eaf2fc;color:#174a7e;font-size:12px}
 .live-title{color:#187044}
 .history-title{color:#174aab}
-@media(min-width:700px){.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}}
+
 </style>
 </head>
 <body>
@@ -64,7 +64,14 @@ td{background:white}
 <h1>Parking Vehicle Management</h1>
 <p>Truck &amp; Container Entry / Exit Register</p>
 </header>
-
+.form-grid{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:0 10px;
+}
+.form-grid > div{
+  min-width:0;
+}
 <main>
 <section class="panel">
 <div class="row" style="align-items:center">
