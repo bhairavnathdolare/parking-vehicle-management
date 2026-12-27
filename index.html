@@ -671,4 +671,117 @@ return;
 
 try{
 const existing=await getDocs(collection(db,"users"));
-if(existing.docs.some(d=>(d.data
+if(existing.docs.some(d=>
+(d.data().username||"").toLowerCase()===username
+)){
+msg("userMessage","This username already exists.");
+return;
+}
+
+const credential=await createUserWithEmailAndPassword(
+creatorAuth,
+usernameEmail(username),
+password
+);
+
+await setDoc(doc(db,"users",credential.user.uid),{
+username:username,
+enabled:true,
+createdAt:serverTimestamp()
+});
+
+await signOut(creatorAuth);
+
+$("addUserForm").reset();
+msg("userMessage","User created successfully.",false);
+await loadUsers();
+
+}catch(e){
+msg("userMessage",e.message||"Could not create user.");
+}
+});
+
+/* ADMIN: LOAD USERS */
+async function loadUsers(){
+if(!isAdmin)return;
+
+try{
+const snap=await getDocs(collection(db,"users"));
+
+if(snap.empty){
+$("userRows").innerHTML='<tr><td colspan="3">No users registered.</td></tr>';
+return;
+}
+
+$("userRows").innerHTML=snap.docs.map(d=>{
+const u=d.data();
+
+return `<tr>
+<td>${esc(u.username||"Unknown")}</td>
+<td>${u.enabled===true?"Active":"Disabled"}</td>
+<td>${u.enabled===true
+?`<button class="danger" data-disable-user="${d.id}">Disable</button>`
+:"Disabled"}</td>
+</tr>`;
+}).join("");
+
+}catch(e){
+$("userRows").innerHTML='<tr><td colspan="3">Could not load users.</td></tr>';
+}
+}
+
+/* ADMIN: DISABLE USER */
+$("userRows").addEventListener("click",async e=>{
+const btn=e.target.closest("[data-disable-user]");
+if(!btn||!isAdmin)return;
+
+const uid=btn.dataset.disableUser;
+if(!confirm("Disable this user account?"))return;
+
+try{
+await updateDoc(doc(db,"users",uid),{enabled:false});
+msg("userMessage","User disabled successfully.",false);
+await loadUsers();
+}catch(e){
+msg("userMessage","Could not disable user.");
+}
+});
+
+/* CHANGE PASSWORD */
+$("passwordForm").addEventListener("submit",async e=>{
+e.preventDefault();
+if(!currentUser)return;
+
+const oldPassword=$("oldPassword").value;
+const newPassword=$("newPassword").value;
+const confirmPassword=$("confirmPassword").value;
+
+if(newPassword.length<6){
+msg("passwordMessage","New password must contain at least 6 characters.");
+return;
+}
+
+if(newPassword!==confirmPassword){
+msg("passwordMessage","New passwords do not match.");
+return;
+}
+
+try{
+const credential=EmailAuthProvider.credential(
+currentUser.email,oldPassword
+);
+
+await reauthenticateWithCredential(currentUser,credential);
+await updatePassword(currentUser,newPassword);
+
+$("passwordForm").reset();
+msg("passwordMessage","Password changed successfully.",false);
+
+}catch(e){
+msg("passwordMessage","Could not change password. Check your current password.");
+}
+});
+
+</script>
+</body>
+</html>
