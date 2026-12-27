@@ -663,24 +663,27 @@ $("userManagement").classList.add("hidden");
 };
 
 $("loginBtn").onclick=async()=>{
-try{
-let loginValue=$("loginName").value.trim();
+  try{
+    let loginValue=$("loginName").value.trim();
+    let password=$("loginPassword").value;
 
-if(!loginValue)throw new Error("Enter email or username.");
+    if(!loginValue) throw new Error("Enter username or email.");
+    if(!password) throw new Error("Enter password.");
 
-let email=loginValue.includes("@")
-?loginValue
-:usernameEmail(loginValue);
+    $("message").textContent="Signing in...";
 
-await signInWithEmailAndPassword(
-auth,email,$("loginPassword").value
-);
+    let email=loginValue.includes("@")
+      ?loginValue
+      :usernameEmail(loginValue);
 
-msg("message","Login successful.",false);
+    await signInWithEmailAndPassword(auth,email,password);
 
-}catch(e){
-msg("message","Login failed. Check your username/email and password.");
-}
+    msg("message","Login successful.",false);
+
+  }catch(e){
+    console.error("LOGIN ERROR:",e);
+    msg("message","Login error: "+e.code+" - "+e.message);
+  }
 };
 
 $("topLogoutBtn").onclick=async()=>{
