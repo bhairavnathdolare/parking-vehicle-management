@@ -17,7 +17,7 @@ input,select,button{font:inherit}input,select{width:100%;padding:10px;border:1px
 button{border:0;border-radius:7px;padding:10px 14px;background:#1762a5;color:white;font-weight:650;cursor:pointer;margin:4px 4px 4px 0}
 button.secondary{background:#526579}button.danger{background:#b42318}button:disabled{opacity:.5}
 .actions{display:flex;flex-wrap:wrap;gap:4px;margin-top:10px}.muted{color:#64748b;font-size:13px}
-.hidden{display:none!important}.msg{padding:9px;border-radius:7px;margin-top:9px;background:#eef4fb;color:#173b66;white-space:pre-wrap}
+.loginChoice{padding:10px 0}.loginChoice summary{cursor:pointer;color:#173b66;padding:8px 2px}.loginChoice[open] summary{margin-bottom:10px}.hidden{display:none!important}.msg{padding:9px;border-radius:7px;margin-top:9px;background:#eef4fb;color:#173b66;white-space:pre-wrap}
 .liveTitle{color:#16803c}.historyTitle{color:#1762a5}
 .tableWrap{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:900px;font-size:13px}
 th,td{border:1px solid #aebccc;padding:8px;text-align:left;vertical-align:top}th{background:#edf2f8}
@@ -30,21 +30,33 @@ hr{border:0;border-top:1px solid #e1e7ef;margin:14px 0}
 <header><h1>Parking Vehicle Management</h1><p>Truck &amp; Container Entry / Exit Register</p></header>
 <main>
   <section class="card">
-    <div class="actions">
-      <button id="showLogin" type="button">Admin / Staff Login</button>
-      <button id="logoutBtn" type="button" class="secondary hidden">Logout</button>
-      <button id="changePasswordBtn" type="button" class="secondary hidden">Change Password</button>
-    </div>
-    <div id="loginPanel" class="hidden">
-      <h2>Login</h2>
-      <div class="grid">
-        <div><label for="loginName">Admin Email or Staff Username</label><input id="loginName" autocomplete="username"></div>
-        <div><label for="loginPassword">Password</label><input id="loginPassword" type="password" autocomplete="current-password"></div>
-      </div>
-      <div class="actions"><button id="loginBtn" type="button">Login</button></div>
-      <div id="loginMessage" class="msg hidden"></div>
-    </div>
+    <h2>Account Login</h2>
+    <p class="muted">Choose your account type to open the correct login form.</p>
+    <details class="loginChoice">
+      <summary><b>Main Admin Login</b></summary>
+      <form id="adminLoginForm">
+        <div class="grid">
+          <div><label for="adminEmail">Admin Email</label><input id="adminEmail" type="email" autocomplete="username" required></div>
+          <div><label for="adminPassword">Password</label><input id="adminPassword" type="password" autocomplete="current-password" required></div>
+        </div>
+        <div class="actions"><button type="submit">Admin Login</button></div>
+        <div id="adminLoginMessage" class="msg hidden"></div>
+      </form>
+    </details>
+    <hr>
+    <details class="loginChoice">
+      <summary><b>Staff Login</b></summary>
+      <form id="staffLoginForm">
+        <div class="grid">
+          <div><label for="staffUsername">Staff Username</label><input id="staffUsername" autocomplete="username" required></div>
+          <div><label for="staffPassword">Password</label><input id="staffPassword" type="password" autocomplete="current-password" required></div>
+        </div>
+        <div class="actions"><button type="submit">Staff Login</button></div>
+        <div id="staffLoginMessage" class="msg hidden"></div>
+      </form>
+    </details>
     <div id="userStatus" class="muted">Public view. Sign in to manage vehicle records.</div>
+    <div class="actions"><button id="logoutBtn" type="button" class="secondary hidden">Logout</button><button id="changePasswordBtn" type="button" class="secondary hidden">Change Password</button></div>
   </section>
 
   <section id="adminPanel" class="card hidden">
@@ -130,7 +142,19 @@ const localDate = () => { const d=new Date(); return `${d.getFullYear()}-${Strin
 const localTime = () => { const d=new Date(); return `${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`; };
 function roleEmail(value){ return value.includes("@") ? value.trim() : staffEmail(value); }
 
-$("showLogin").addEventListener("click",()=> $("loginPanel").classList.toggle("hidden"));
+$("adminLoginForm").addEventListener("submit", async event=>{
+  event.preventDefault(); hideMsg("adminLoginMessage");
+  const email=$("adminEmail").value.trim(), password=$("adminPassword").value;
+  try { await signInWithEmailAndPassword(auth,email,password); }
+  catch(e){ console.error(e); showMsg("adminLoginMessage",`Admin login failed: ${e.code || ""} ${e.message || "Please check your email and password."}`,true); }
+});
+$("staffLoginForm").addEventListener("submit", async event=>{
+  event.preventDefault(); hideMsg("staffLoginMessage");
+  const username=$("staffUsername").value.trim(), password=$("staffPassword").value;
+  if(!username){showMsg("staffLoginMessage","Enter your staff username.",true);return;}
+  try { await signInWithEmailAndPassword(auth,staffEmail(username),password); }
+  catch(e){ console.error(e); showMsg("staffLoginMessage",`Staff login failed: ${e.code || ""} ${e.message || "Please check your username and password."}`,true); }
+});
 $("vehicleType").addEventListener("change",()=> $("otherTypeWrap").classList.toggle("hidden",$("vehicleType").value!=="Other"));
 $("purpose").addEventListener("change",()=> $("partyWrap").classList.toggle("hidden",$("purpose").value!=="Unloading"));
 $("searchBox").addEventListener("input",renderTables);
@@ -171,20 +195,21 @@ onAuthStateChanged(auth, async user=>{
       if(staffSnap.exists() && staffSnap.data().enabled===true) currentRole="staff";
     }
     if(!currentRole){await signOut(auth);setSignedOut("This account is not enabled as an admin or staff user.");return;}
-    $("loginPanel").classList.add("hidden"); $("showLogin").classList.add("hidden");
+    document.querySelectorAll(".loginChoice").forEach(el=>el.classList.add("hidden"));
     $("logoutBtn").classList.remove("hidden"); $("changePasswordBtn").classList.remove("hidden");
     $("userStatus").textContent=`Signed in: ${user.email} (${currentRole==="admin"?"Main Admin":"Staff"})`;
     $("vehicleFormPanel").classList.remove("hidden");
     $("adminPanel").classList.toggle("hidden",currentRole!=="admin");
     if(currentRole==="admin") loadStaff();
-    unsubscribeVehicles=onSnapshot(query(collection(db,"vehicles"),orderBy("createdAt","desc")),snap=>{
+    unsubscribeVehicles=onSnapshot(collection(db,"vehicles"),snap=>{
       vehicles=snap.docs.map(d=>({id:d.id,...d.data()})); renderTables();
     },err=>{console.error(err);showMsg("vehicleMessage","Could not load vehicle records: "+err.message,true);});
   }catch(e){console.error(e);await signOut(auth);setSignedOut("Could not verify account access. Check Firestore rules.");}
 });
 function setSignedOut(message="Public view. Sign in to manage vehicle records."){
-  currentRole=null;currentUser=null;$("loginPanel").classList.add("hidden");
-  $("showLogin").classList.remove("hidden");$("logoutBtn").classList.add("hidden");
+  currentRole=null;currentUser=null;
+  document.querySelectorAll(".loginChoice").forEach(el=>{el.classList.remove("hidden");el.open=false;});
+  $("logoutBtn").classList.add("hidden");
   $("changePasswordBtn").classList.add("hidden");$("adminPanel").classList.add("hidden");
   $("vehicleFormPanel").classList.add("hidden");$("userStatus").textContent=message;
   renderTables();
@@ -274,14 +299,4 @@ async function markExit(id){
 }
 async function removeVehicle(id){
   if(!confirm("Delete this vehicle record permanently?"))return;
-  try{await deleteDoc(doc(db,"vehicles",id));}catch(e){alert("Could not delete: "+e.message);}
-}
-function renderTables(){
-  const term=$("searchBox").value.trim().toLowerCase();
-  const matches=vehicles.filter(v=>[v.vehicleNumber,v.vehicleType,v.driverName].some(x=>String(x||"").toLowerCase().includes(term)));
-  const live=matches.filter(v=>!(v.exitDate&&v.exitTime)).sort((a,b)=>String(a.entryDate||"").localeCompare(String(b.entryDate||""))||String(a.entryTime||"").localeCompare(String(b.entryTime||"")));
-  const history=matches.filter(v=>v.exitDate&&v.exitTime).sort((a,b)=>(String(b.exitDate)+String(b.exitTime)).localeCompare(String(a.exitDate)+String(a.exitTime)));
-  $("liveRows").innerHTML=live.length?live.map((v,i)=>`<tr><td>${i+1}</td><td>${esc(v.vehicleNumber)}</td><td>${esc(v.vehicleType)}</td><td>${esc(v.driverName)}</td><td>${esc(v.driverContact)}</td><td>${esc(v.purpose)}</td><td>${esc(v.partyName)}</td><td>${esc(v.entryDate)} ${esc(v.entryTime)}</td><td>${actionButtons(v,true)}</td></tr>`).join(""):`<tr><td colspan="9">No live vehicles found.</td></tr>`;
-  $("historyRows").innerHTML=history.length?history.map((v,i)=>`<tr><td>${i+1}</td><td>${esc(v.vehicleNumber)}</td><td>${esc(v.vehicleType)}</td><td>${esc(v.driverName)}</td><td>${esc(v.driverContact)}</td><td>${esc(v.purpose)}</td><td>${esc(v.partyName)}</td><td>${esc(v.entryDate)} ${esc(v.entryTime)}</td><td>${esc(v.exitDate)}</td><td>${esc(v.exitTime)}</td><td>${currentRole==="admin"?actionButtons(v,false):"—"}</td></tr>`).join(""):`<tr><td colspan="11">No vehicle history found.</td></tr>`;
-  document.querySelectorAll("[data-edit]").forEach(b=>b.addEventListener("click",()=>{const v=vehicles.find(x=>x.id===b.dataset.edit);if(v)editVehicle(v);}));
-  document.querySelectorAll("[data-exit]").forEach(b=>b.addE
+  try{await deleteDoc(doc(db,"vehicles",id));}catch(e){alert("Could not
