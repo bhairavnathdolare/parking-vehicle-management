@@ -124,8 +124,10 @@ align-items:start;
 <h2 style="margin:0">Vehicle Register</h2>
 <div class="muted">Public view · Admin can add and manage records</div>
 </div>
+
 <div style="flex:0 0 150px">
 <button id="showLogin" class="secondary" style="margin:0">Admin Login</button>
+<button id="topLogoutBtn" class="secondary hidden" style="margin:0">Logout</button>
 </div>
 </div>
 
@@ -150,7 +152,6 @@ align-items:start;
 
 <div class="actions">
 <button id="loginBtn">Login</button>
-<button id="logoutBtn" class="secondary hidden">Logout</button>
 </div>
 
 <div id="message"></div>
@@ -358,8 +359,6 @@ return String(s??"").replace(/[&<>"']/g,c=>({
 }[c]));
 }
 
-/* Render vehicle tables with independent serial numbers */
-
 function render(){
 
 const term=$("search").value.trim().toLowerCase();
@@ -462,8 +461,6 @@ $("cancelEdit").classList.add("hidden");
 function showAdmin(on){
 
 $("adminPanel").classList.toggle("hidden",!on);
-$("logoutBtn").classList.toggle("hidden",!currentUser);
-
 render();
 
 }
@@ -494,9 +491,15 @@ message("Could not verify admin access. Check Firestore rules.");
 }
 }
 
-showAdmin(isAdmin);
+// Hide login form after successful admin login
+if(isAdmin){
+$("loginPanel").classList.add("hidden");
+}
 
-$("loginBtn").classList.toggle("hidden",!!user);
+$("showLogin").classList.toggle("hidden",isAdmin);
+$("topLogoutBtn").classList.toggle("hidden",!isAdmin);
+
+showAdmin(isAdmin);
 
 $("notice").textContent=isAdmin
 ?"Admin mode: you can add, edit and delete vehicle records."
@@ -544,10 +547,17 @@ message("Login failed. Check admin email and password.");
 
 };
 
-$("logoutBtn").onclick=async()=>{
+// Top Logout button
+$("topLogoutBtn").onclick=async()=>{
 
+try{
 await signOut(auth);
+resetForm();
+$("loginPanel").classList.add("hidden");
 message("Logged out.",false);
+}catch(e){
+message("Could not log out.");
+}
 
 };
 
