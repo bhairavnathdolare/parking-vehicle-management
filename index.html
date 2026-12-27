@@ -59,7 +59,14 @@ td{background:white}
 <div class="muted">Public view · Authorized users can manage vehicles</div>
 </div>
 <div style="flex:0 0 150px">
-<button id="showLogin" class="secondary" style="margin:0">Login</button>
+<button
+type="button"
+id="showLogin"
+class="secondary"
+style="margin:0"
+onclick="document.getElementById('loginPanel').classList.toggle('hidden')">
+Login
+</button>
 <button id="topLogoutBtn" class="secondary hidden" style="margin:0">Logout</button>
 </div>
 </div>
