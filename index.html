@@ -663,6 +663,7 @@ $("userManagement").classList.add("hidden");
 };
 
 $("loginBtn").onclick=async()=>{
+$("message").textContent="Login JavaScript started";
   try{
     let loginValue=$("loginName").value.trim();
     let password=$("loginPassword").value;
