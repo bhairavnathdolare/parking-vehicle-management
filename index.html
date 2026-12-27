@@ -158,13 +158,6 @@ $("staffLoginForm").addEventListener("submit", async event=>{
 $("vehicleType").addEventListener("change",()=> $("otherTypeWrap").classList.toggle("hidden",$("vehicleType").value!=="Other"));
 $("purpose").addEventListener("change",()=> $("partyWrap").classList.toggle("hidden",$("purpose").value!=="Unloading"));
 $("searchBox").addEventListener("input",renderTables);
-$("loginBtn").addEventListener("click", async()=>{
-  hideMsg("loginMessage");
-  const name=$("loginName").value.trim(), password=$("loginPassword").value;
-  if(!name || !password){showMsg("loginMessage","Enter your email/username and password.",true);return;}
-  try { await signInWithEmailAndPassword(auth,roleEmail(name),password); }
-  catch(e){ console.error(e); showMsg("loginMessage",`Login failed: ${e.code || ""} ${e.message || "Please check login details."}`,true); }
-});
 $("logoutBtn").addEventListener("click",()=>signOut(auth));
 $("changePasswordBtn").addEventListener("click",async()=>{
   const oldPass=prompt("Enter your current password:");
