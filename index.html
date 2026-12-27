@@ -188,6 +188,7 @@ onAuthStateChanged(auth, async user=>{
       if(staffSnap.exists() && staffSnap.data().enabled===true) currentRole="staff";
     }
     if(!currentRole){await signOut(auth);setSignedOut("This account is not enabled as an admin or staff user.");return;}
+    console.log("LOGIN CHECK:", user.uid, user.email, currentRole, adminSnap.exists(), adminSnap.data());
     document.querySelectorAll(".loginChoice").forEach(el=>el.classList.add("hidden"));
     $("logoutBtn").classList.remove("hidden"); $("changePasswordBtn").classList.remove("hidden");
     $("userStatus").textContent=`Signed in: ${user.email} (${currentRole==="admin"?"Main Admin":"Staff"})`;
