@@ -342,17 +342,6 @@ appId:"1:504713834081:web:707b181f2be13a48ccc420"
 };
 
 const $=id=>document.getElementById(id);
-  document.addEventListener("input", function(e){
-
-if(
-e.target.matches('input[type="text"], textarea')
-){
-
-e.target.value=e.target.value.toUpperCase();
-
-}
-
-});
 
 let db,auth,currentUser=null,isAdmin=false,editingId=null,allRecords=[],unsubscribe=null;
 
