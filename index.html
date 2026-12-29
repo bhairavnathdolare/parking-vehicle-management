@@ -593,14 +593,26 @@ $("showLogin").onclick=()=>{
 $("loginPanel").classList.remove("hidden");
 };
 
+
 $("loginBtn").onclick=async()=>{
+
+const email=$("email").value.trim();
+const password=$("password").value;
+
+if(!email || !password){
+message("Please enter email and password.");
+return;
+}
+
+$("loginBtn").disabled=true;
+$("loginBtn").textContent="Logging in...";
 
 try{
 
-await signInWithEmailAndPassword(
+const result=await signInWithEmailAndPassword(
 auth,
-$("email").value.trim(),
-$("password").value
+email,
+password
 );
 
 $("password").value="";
@@ -610,11 +622,19 @@ message("Login successful.",false);
 
 }catch(e){
 
-message("Login failed. Check email and password.");
+console.error("LOGIN ERROR:",e);
+
+message("Login failed: "+e.code);
+
+}finally{
+
+$("loginBtn").disabled=false;
+$("loginBtn").textContent="Login";
 
 }
 
 };
+  
 
 
 // LOGOUT
