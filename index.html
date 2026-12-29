@@ -60,7 +60,13 @@ td{background:white}
 <div class="muted" id="modeText">Public view</div>
 </div>
 <div style="flex:0 0 150px">
-<button id="showLogin" class="secondary" style="margin:0">Login</button>
+<button
+id="showLogin"
+class="secondary"
+style="margin:0"
+onclick="document.getElementById('loginPanel').classList.remove('hidden')">
+Login
+</button>
 <button id="topLogoutBtn" class="secondary hidden" style="margin:0">Logout</button>
 </div>
 </div>
