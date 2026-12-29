@@ -349,6 +349,29 @@ appId:"1:504713834081:web:707b181f2be13a48ccc420"
 };
 
 const $=id=>document.getElementById(id);
+  [
+  "search",
+  "vehicleNumber",
+  "vehicleTypeOther",
+  "driverName",
+  "driverContact",
+  "partyName"
+].forEach(id => {
+  const field = document.getElementById(id);
+
+  if (field) {
+    field.addEventListener("input", function () {
+      const start = this.selectionStart;
+      const end = this.selectionEnd;
+
+      this.value = this.value.toUpperCase();
+
+      if (start !== null && end !== null) {
+        this.setSelectionRange(start, end);
+      }
+    });
+  }
+});
 
 let db,auth,currentUser=null,isAdmin=false,editingId=null,allRecords=[],unsubscribe=null;
 
