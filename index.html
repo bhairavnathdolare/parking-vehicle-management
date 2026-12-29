@@ -1,5 +1,3 @@
-
-
 <!doctype html>
 <html lang="en">
 <head>
@@ -48,6 +46,16 @@ width:100%;
 background:white
 }
 
+/* Automatically display entered text in CAPITAL letters */
+#search,
+#vehicleNumber,
+#vehicleTypeOther,
+#driverName,
+#driverContact,
+#partyName {
+text-transform:uppercase;
+}
+
 button{
 background:#174a7e;
 color:white;
@@ -93,7 +101,6 @@ font-size:12px
 .live-title{color:#187044}
 .history-title{color:#174aab}
 
-/* Two column vehicle entry form */
 .form-grid{
 display:grid;
 grid-template-columns:repeat(2,minmax(0,1fr));
@@ -377,7 +384,6 @@ r.partyName
 return searchable.includes(term);
 });
 
-// Live Vehicles: oldest entry first
 const live=matches
 .filter(r=>!(r.exitDate&&r.exitTime))
 .sort((a,b)=>{
@@ -386,7 +392,6 @@ const dateB=(b.entryDate||"")+" "+(b.entryTime||"");
 return dateA.localeCompare(dateB);
 });
 
-// Vehicle History: latest exit first
 const history=matches
 .filter(r=>Boolean(r.exitDate&&r.exitTime))
 .sort((a,b)=>{
@@ -492,7 +497,6 @@ message("Could not verify admin access. Check Firestore rules.");
 }
 }
 
-// Hide login form after successful admin login
 if(isAdmin){
 $("loginPanel").classList.add("hidden");
 }
@@ -548,7 +552,6 @@ message("Login failed. Check admin email and password.");
 
 };
 
-// Top Logout button
 $("topLogoutBtn").onclick=async()=>{
 
 try{
@@ -582,23 +585,23 @@ const data={
 vehicleNumber:$("vehicleNumber").value.trim().toUpperCase(),
 
 vehicleType:typeChoice==="Other"
-?$("vehicleTypeOther").value.trim()
-:typeChoice,
+?$("vehicleTypeOther").value.trim().toUpperCase()
+:typeChoice.toUpperCase(),
 
-vehicleTypeOption:typeChoice,
+vehicleTypeOption:typeChoice.toUpperCase(),
 
 vehicleTypeOther:typeChoice==="Other"
-?$("vehicleTypeOther").value.trim()
+?$("vehicleTypeOther").value.trim().toUpperCase()
 :"",
 
-driverName:$("driverName").value.trim(),
+driverName:$("driverName").value.trim().toUpperCase(),
 
 driverContact:$("driverContact").value.trim(),
 
-purpose,
+purpose:purpose.toUpperCase(),
 
 partyName:purpose==="Unloading"
-?$("partyName").value.trim()
+?$("partyName").value.trim().toUpperCase()
 :"",
 
 entryDate:$("entryDate").value,
