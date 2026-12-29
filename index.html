@@ -428,7 +428,7 @@ $("historyCount").textContent=`${history.length} records`;
 
 const rowHtml=(r,index)=>`<tr>
 <td>${index+1}</td>
-<td>${esc(r.vehicleNumber)}</td>
+<td style="color:${r.exitDate&&r.exitTime?'#dc2626':'#15803d'};font-weight:700">${esc(r.vehicleNumber)}</td>
 <td>${esc(r.vehicleType)}</td>
 <td>${esc(r.driverName)}</td>
 <td>${esc(r.driverContact||"—")}</td>
