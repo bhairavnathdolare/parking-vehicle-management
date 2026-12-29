@@ -76,6 +76,11 @@ th,td{text-align:left;padding:10px 8px;border:1px solid #64748b;white-space:nowr
 th{background:#e8eef7;color:#173b66;font-weight:700}
 td{background:white}
 
+/* Highlight searched vehicle row */
+tr.search-match td{
+background:#dbeafe!important;
+}
+
 .table-wrap{overflow-x:auto}
 .muted{color:#64748b;font-size:13px}
 .hidden{display:none!important}
@@ -349,28 +354,29 @@ appId:"1:504713834081:web:707b181f2be13a48ccc420"
 };
 
 const $=id=>document.getElementById(id);
-  [
-  "search",
-  "vehicleNumber",
-  "vehicleTypeOther",
-  "driverName",
-  "driverContact",
-  "partyName"
+
+[
+"search",
+"vehicleNumber",
+"vehicleTypeOther",
+"driverName",
+"driverContact",
+"partyName"
 ].forEach(id => {
-  const field = document.getElementById(id);
+const field=document.getElementById(id);
 
-  if (field) {
-    field.addEventListener("input", function () {
-      const start = this.selectionStart;
-      const end = this.selectionEnd;
+if(field){
+field.addEventListener("input",function(){
+const start=this.selectionStart;
+const end=this.selectionEnd;
 
-      this.value = this.value.toUpperCase();
+this.value=this.value.toUpperCase();
 
-      if (start !== null && end !== null) {
-        this.setSelectionRange(start, end);
-      }
-    });
-  }
+if(start!==null&&end!==null){
+this.setSelectionRange(start,end);
+}
+});
+}
 });
 
 let db,auth,currentUser=null,isAdmin=false,editingId=null,allRecords=[],unsubscribe=null;
@@ -394,20 +400,8 @@ function render(){
 
 const term=$("search").value.trim().toLowerCase();
 
-const matches=allRecords.filter(r=>{
-const searchable=[
-r.vehicleNumber,
-r.vehicleType,
-r.driverName,
-r.driverContact,
-r.purpose,
-r.partyName
-].join(" ").toLowerCase();
-
-return searchable.includes(term);
-});
-
-const live=matches
+/* Keep all records visible */
+const live=allRecords
 .filter(r=>!(r.exitDate&&r.exitTime))
 .sort((a,b)=>{
 const dateA=(a.entryDate||"")+" "+(a.entryTime||"");
@@ -415,7 +409,7 @@ const dateB=(b.entryDate||"")+" "+(b.entryTime||"");
 return dateA.localeCompare(dateB);
 });
 
-const history=matches
+const history=allRecords
 .filter(r=>Boolean(r.exitDate&&r.exitTime))
 .sort((a,b)=>{
 const dateA=(a.exitDate||"")+" "+(a.exitTime||"");
@@ -426,9 +420,26 @@ return dateB.localeCompare(dateA);
 $("liveCount").textContent=`${live.length} records`;
 $("historyCount").textContent=`${history.length} records`;
 
-const rowHtml=(r,index)=>`<tr>
+const rowHtml=(r,index)=>{
+
+const searchable=[
+r.vehicleNumber,
+r.vehicleType,
+r.driverName,
+r.driverContact,
+r.purpose,
+r.partyName
+].join(" ").toLowerCase();
+
+const isMatch=term!==""&&searchable.includes(term);
+
+const numberColor=isMatch
+?"#1d4ed8"
+:(r.exitDate&&r.exitTime?"#dc2626":"#15803d");
+
+return `<tr class="${isMatch?"search-match":""}">
 <td>${index+1}</td>
-<td style="color:${r.exitDate&&r.exitTime?'#dc2626':'#15803d'};font-weight:700">${esc(r.vehicleNumber)}</td>
+<td style="color:${numberColor};font-weight:700">${esc(r.vehicleNumber)}</td>
 <td>${esc(r.vehicleType)}</td>
 <td>${esc(r.driverName)}</td>
 <td>${esc(r.driverContact||"—")}</td>
@@ -447,6 +458,7 @@ ${isAdmin?`<td>
 </td>`:""}
 
 </tr>`;
+};
 
 const empty=label=>`<tr>
 <td colspan="${isAdmin?12:11}" class="muted">${label}</td>
