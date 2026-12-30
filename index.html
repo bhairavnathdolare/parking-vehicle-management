@@ -81,7 +81,7 @@ td button{padding:6px 9px;font-size:12px;margin:2px}
   <h2>Main Admin Dashboard</h2>
   <div class="actions">
     <button id="addUserBtn">Add User</button>
-    <button id="deleteUserBtn" class="danger">Delete User</button>
+    <button id="deleteUserBtn" class="secondary">Manage Staff Users</button>
     <button id="adminChangePasswordBtn" class="secondary">Change Password</button>
   </div>
   <div id="addUserPanel" class="hidden">
@@ -95,8 +95,8 @@ td button{padding:6px 9px;font-size:12px;margin:2px}
     <div id="addUserMessage" class="message" aria-live="polite"></div>
   </div>
   <div id="usersPanel" class="hidden">
-    <h3>Staff Users</h3>
-    <p class="muted">Delete User deactivates app access. It does not erase the Firebase Authentication account or old vehicle records.</p>
+    <h3>Manage Staff Users</h3>
+    <p class="muted">Deactivate blocks this user from accessing the website. Existing vehicle records are kept. You can reactivate the user later.</p>
     <div id="usersList"></div>
     <div class="actions"><button id="closeUsersBtn" class="secondary">Close</button></div>
     <div id="usersMessage" class="message" aria-live="polite"></div>
@@ -187,7 +187,8 @@ const firebaseConfig = {
 
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
-const db = getFirestore(app);const $ = id => document.getElementById(id);
+const db = getFirestore(app);
+const $ = id => document.getElementById(id);
 let currentUser = null;
 let currentRole = null;
 let currentProfile = null;
@@ -276,8 +277,7 @@ $("staffLoginBtn").onclick = async () => {
   if (!/^[a-z0-9._-]{3,30}$/.test(username)) {
     message("loginMessage", "Enter a valid username (3–30 letters, numbers, dot, underscore or hyphen).", true); return;
   }
-  try {
-    await signInWithEmailAndPassword(auth, staffEmail(username), password);
+  try {    await signInWithEmailAndPassword(auth, staffEmail(username), password);
     $("staffPasswordLogin").value = "";
     show("loginPanel", false);
     message("loginMessage", "");
@@ -313,7 +313,7 @@ async function loadUsers() {
       const u = d.data();
       const active = u.enabled === true;
       return `<div class="user-row"><span><strong>${esc(u.username || "Unnamed user")}</strong> <span class="status-pill ${active?"":"off"}">${active?"Active":"Deactivated"}</span></span>
-      ${active ? `<button class="danger" data-deactivate="${esc(d.id)}">Delete User</button>` : `<button class="secondary" data-activate="${esc(d.id)}">Reactivate</button>`}</div>`;
+      ${active ? `<button class="danger" data-deactivate="${esc(d.id)}">Deactivate</button>` : `<button class="secondary" data-activate="${esc(d.id)}">Reactivate</button>`}</div>`;
     }).join("");
     list.querySelectorAll("[data-deactivate]").forEach(btn => btn.onclick = () => deactivateUser(btn.dataset.deactivate));
     list.querySelectorAll("[data-activate]").forEach(btn => btn.onclick = () => reactivateUser(btn.dataset.activate));
@@ -369,7 +369,9 @@ $("createUserBtn").onclick = async () => {
     if (secondaryApp) { try { await deleteApp(secondaryApp); } catch(e) {} }
     $("createUserBtn").disabled = false;
   }
-};function openPasswordPanel() {
+};
+
+function openPasswordPanel() {
   closePanels(); $("currentPassword").value = ""; $("newPassword").value = "";
   message("passwordMessage",""); show("changePasswordPanel",true);
 }
@@ -391,6 +393,16 @@ $("savePasswordBtn").onclick = async () => {
     message("passwordMessage","Password update failed. Check your current password and try again.",true);
   }
 };
+
+// Automatically convert selected text fields to uppercase while typing.
+["vehicleNumber", "driverName", "partyName", "vehicleTypeOther"].forEach(id => {
+  $(id).addEventListener("input", () => {
+    const el = $(id);
+    const start = el.selectionStart, end = el.selectionEnd;
+    el.value = el.value.toUpperCase();
+    try { el.setSelectionRange(start, end); } catch(e) {}
+  });
+});
 
 function syncConditionalFields() {
   const other = $("vehicleType").value === "Other";
@@ -550,4 +562,3 @@ watchVehicles();
 </script>
 </body>
 </html>
-        
