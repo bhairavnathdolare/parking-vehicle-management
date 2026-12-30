@@ -4,742 +4,550 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Parking Vehicle Management</title>
-
 <style>
-:root{font-family:system-ui,sans-serif;color:#172033;background:#f3f6fb}
+:root{font-family:Arial,sans-serif;color:#172033;background:#f4f6fa}
 *{box-sizing:border-box}
-body{margin:0}
-
-header{
-background:#173b66;
-color:white;
-padding:22px 16px;
-text-align:center;
-}
-header h1{margin:0;font-size:25px;font-weight:800}
-header p{margin:6px 0 0;color:#dbeafe;font-size:14px}
-
-main{max-width:1100px;margin:20px auto;padding:0 14px}
-
-.panel{
-background:white;
-border:1px solid #e1e7f0;
-border-radius:14px;
-padding:16px;
-margin-bottom:16px;
-box-shadow:0 3px 12px #1720330a
-}
-
-h2{font-size:21px;font-weight:800;color:#172033;margin:0 0 14px}
-
-.row{display:flex;gap:10px;flex-wrap:wrap}
-.row>*{flex:1;min-width:130px}
-
-label{display:block;font-size:13px;font-weight:650;margin:10px 0 5px}
-
-input,select,button{
-font:inherit;
-border-radius:9px;
-padding:11px;
-border:1px solid #cbd5e1;
-width:100%;
-background:white
-}
-
-/* Automatically display entered text in CAPITAL letters */
-#search,
-#vehicleNumber,
-#vehicleTypeOther,
-#driverName,
-#driverContact,
-#partyName {
-text-transform:uppercase;
-}
-
-button{
-background:#174a7e;
-color:white;
-border:0;
-font-weight:650;
-cursor:pointer;
-margin-top:12px
-}
-
-button.secondary{background:#e8eef7;color:#173b66}
-button.danger{background:#a52b36}
-
-.actions{display:flex;gap:8px;flex-wrap:wrap}
-.actions button{width:auto;min-width:90px}
-
-table{width:100%;border-collapse:collapse;font-size:14px;border:1px solid #64748b}
-th,td{text-align:left;padding:10px 8px;border:1px solid #64748b;white-space:nowrap}
-th{background:#e8eef7;color:#173b66;font-weight:700}
-td{background:white}
-
-/* Highlight searched vehicle row */
-tr.search-match td{
-background:#dbeafe!important;
-}
-
-.table-wrap{overflow-x:auto}
-.muted{color:#64748b;font-size:13px}
+body{margin:0;padding:16px}
+.container{max-width:1200px;margin:auto}
+header{text-align:center;margin:8px 0 20px}
+h1{font-size:26px;margin:0 0 6px;color:#173b70}
+header p{margin:0;color:#596579}
+.panel{background:#fff;border:1px solid #dce2ec;border-radius:12px;padding:16px;margin:14px 0;box-shadow:0 2px 8px #1720330a}
+h2{font-size:19px;margin:0 0 14px}
+h3{font-size:16px;margin:12px 0}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.field{display:flex;flex-direction:column;gap:5px}
+label{font-weight:700;font-size:13px}
+input,select,button{font:inherit}
+input,select{width:100%;padding:11px;border:1px solid #c8d1df;border-radius:7px;background:#fff;min-width:0}
+button{border:0;border-radius:7px;padding:11px 15px;background:#1e5aa6;color:#fff;font-weight:700;cursor:pointer}
+button.secondary{background:#596579}
+button.danger{background:#b42318}
+button:disabled{opacity:.55;cursor:not-allowed}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}
 .hidden{display:none!important}
-
-.status{
-padding:9px 11px;
-border-radius:8px;
-background:#fff7df;
-color:#744b00;
-font-size:13px;
-margin-bottom:12px
-}
-
-.pill{
-display:inline-block;
-padding:4px 8px;
-border-radius:20px;
-background:#eaf2fc;
-color:#174a7e;
-font-size:12px
-}
-
-.live-title{color:#187044}
-.history-title{color:#174aab}
-
-.form-grid{
-display:grid;
-grid-template-columns:repeat(2,minmax(0,1fr));
-gap:12px 10px;
-align-items:start;
-}
-
-.form-grid>div{min-width:0}
-.form-grid input,.form-grid select{width:100%}
-
-@media(max-width:350px){
-.form-grid{grid-template-columns:1fr}
-}
+.muted{color:#687386;font-size:13px}
+.message{margin-top:10px;font-size:14px;font-weight:600}
+.error{color:#b42318}.success{color:#167344}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.tabs button{background:#e7edf6;color:#183b68}
+.tabs button.active{background:#1e5aa6;color:#fff}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:900px;background:#fff}
+th,td{border:1px solid #aeb8c7;padding:8px;text-align:left;font-size:13px;vertical-align:top}
+th{background:#edf2f8;white-space:nowrap}
+td button{padding:6px 9px;font-size:12px;margin:2px}
+.live-title{color:#16803d}.history-title{color:#205bb5}
+#search{margin-bottom:12px}
+.user-row{display:flex;justify-content:space-between;align-items:center;gap:12px;border:1px solid #dce2ec;padding:10px;border-radius:8px;margin:8px 0}
+.user-row span{overflow-wrap:anywhere}
+.status-pill{font-size:12px;padding:3px 8px;border-radius:20px;background:#e7f5ec;color:#17663a}
+.status-pill.off{background:#fcebea;color:#a21d16}
+@media(max-width:620px){body{padding:10px}.grid{grid-template-columns:1fr}h1{font-size:22px}.panel{padding:12px}.user-row{align-items:flex-start;flex-direction:column}}
 </style>
 </head>
-
 <body>
-
+<div class="container">
 <header>
-<h1>Parking Vehicle Management</h1>
-<p>Truck &amp; Container Entry / Exit Register</p>
+  <h1>Parking Vehicle Management</h1>
+  <p>Truck &amp; Container Entry / Exit Register</p>
 </header>
 
-<main>
-
 <section class="panel">
-<div class="row" style="align-items:center">
-<div>
-<h2 style="margin:0">Vehicle Register</h2>
-<div class="muted">Public view · Admin can add and manage records</div>
-</div>
-
-<div style="flex:0 0 150px">
-<button id="showLogin" class="secondary" style="margin:0">Admin Login</button>
-<button id="topLogoutBtn" class="secondary hidden" style="margin:0">Logout</button>
-</div>
-</div>
-
-<label for="search">Search Live Vehicles and Vehicle History</label>
-<input id="search" placeholder="Search by driver, contact, vehicle number or type">
-</section>
-
-<section id="loginPanel" class="panel hidden">
-<h2>Admin Login</h2>
-
-<div class="row">
-<div>
-<label for="email">Admin email</label>
-<input id="email" type="email" placeholder="Admin email">
-</div>
-
-<div>
-<label for="password">Password</label>
-<input id="password" type="password" placeholder="Password">
-</div>
-</div>
-
-<div class="actions">
-<button id="loginBtn">Login</button>
-</div>
-
-<div id="message"></div>
+  <div class="actions" style="margin-top:0">
+    <button id="showLoginBtn" class="secondary">Login</button>
+    <button id="logoutBtn" class="danger hidden">Logout</button>
+  </div>
+  <div id="loginPanel" class="hidden">
+    <h2 style="margin-top:14px">Main Admin Login</h2>
+    <div class="grid">
+      <div class="field"><label for="adminEmail">Admin Email</label><input id="adminEmail" type="email" autocomplete="username"></div>
+      <div class="field"><label for="adminPassword">Password</label><input id="adminPassword" type="password" autocomplete="current-password"></div>
+    </div>
+    <div class="actions"><button id="adminLoginBtn">Main Admin Login</button></div>
+    <hr style="border:0;border-top:1px solid #e1e6ee;margin:18px 0">
+    <h2>Staff Login</h2>
+    <div class="grid">
+      <div class="field"><label for="staffUsernameLogin">Username</label><input id="staffUsernameLogin" autocomplete="username"></div>
+      <div class="field"><label for="staffPasswordLogin">Password</label><input id="staffPasswordLogin" type="password" autocomplete="current-password"></div>
+    </div>
+    <div class="actions"><button id="staffLoginBtn">Staff Login</button></div>
+    <div id="loginMessage" class="message" aria-live="polite"></div>
+  </div>
+  <div id="sessionInfo" class="muted hidden" style="margin-top:12px"></div>
 </section>
 
 <section id="adminPanel" class="panel hidden">
+  <h2>Main Admin Dashboard</h2>
+  <div class="actions">
+    <button id="addUserBtn">Add User</button>
+    <button id="deleteUserBtn" class="danger">Delete User</button>
+    <button id="adminChangePasswordBtn" class="secondary">Change Password</button>
+  </div>
+  <div id="addUserPanel" class="hidden">
+    <h3>Add New Staff User</h3>
+    <div class="grid">
+      <div class="field"><label for="newUsername">Username</label><input id="newUsername" autocomplete="off" autocapitalize="none"></div>
+      <div class="field"><label for="newUserPassword">Password</label><input id="newUserPassword" type="password" autocomplete="new-password"></div>
+    </div>
+    <p class="muted">Username can contain letters, numbers, dot, underscore and hyphen. Password must contain at least 6 characters.</p>
+    <div class="actions"><button id="createUserBtn">Create User</button><button id="cancelAddUserBtn" class="secondary">Cancel</button></div>
+    <div id="addUserMessage" class="message" aria-live="polite"></div>
+  </div>
+  <div id="usersPanel" class="hidden">
+    <h3>Staff Users</h3>
+    <p class="muted">Delete User deactivates app access. It does not erase the Firebase Authentication account or old vehicle records.</p>
+    <div id="usersList"></div>
+    <div class="actions"><button id="closeUsersBtn" class="secondary">Close</button></div>
+    <div id="usersMessage" class="message" aria-live="polite"></div>
+  </div>
+</section>
 
-<h2 id="formTitle">Add Vehicle Entry</h2>
+<section id="staffPanel" class="panel hidden">
+  <h2>Staff Dashboard</h2>
+  <div class="actions"><button id="staffChangePasswordBtn" class="secondary">Change Password</button></div>
+</section>
 
-<form id="vehicleForm">
+<section id="changePasswordPanel" class="panel hidden">
+  <h2>Change Password</h2>
+  <div class="grid">
+    <div class="field"><label for="currentPassword">Current Password</label><input id="currentPassword" type="password" autocomplete="current-password"></div>
+    <div class="field"><label for="newPassword">New Password</label><input id="newPassword" type="password" autocomplete="new-password"></div>
+  </div>
+  <div class="actions"><button id="savePasswordBtn">Update Password</button><button id="cancelPasswordBtn" class="secondary">Cancel</button></div>
+  <div id="passwordMessage" class="message" aria-live="polite"></div>
+</section>
 
-<div class="form-grid">
-
-<div>
-<label for="vehicleNumber">Vehicle Number *</label>
-<input id="vehicleNumber" required maxlength="30">
-</div>
-
-<div>
-<label for="vehicleType">Vehicle Type *</label>
-<select id="vehicleType">
-<option value="">Select Vehicle Type (Optional)</option>
-<option value="Truck">Truck</option>
-<option value="Container">Container</option>
-<option value="Other">Other (Manual Entry)</option>
-</select>
-
-<div id="vehicleTypeOtherWrap" class="hidden">
-<label for="vehicleTypeOther">Enter Vehicle Type *</label>
-<input id="vehicleTypeOther" maxlength="50">
-</div>
-</div>
-
-<div>
-<label for="driverName">Driver Name *</label>
-<input id="driverName" required maxlength="80">
-</div>
-
-<div>
-<label for="driverContact">Driver Contact Number</label>
-<input id="driverContact" type="tel" maxlength="20">
-</div>
-
-<div>
-<label for="purpose">Purpose *</label>
-<select id="purpose" required>
-<option value="Loading">Loading</option>
-<option value="Unloading">Unloading</option>
-</select>
-</div>
-
-<div id="partyNameWrap" class="hidden">
-<label for="partyName">Party Name (Material received from)</label>
-<input id="partyName" maxlength="100">
-</div>
-
-<div>
-<label>Entry Date &amp; Time *</label>
-<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
-<input id="entryDate" type="date" required>
-<input id="entryTime" type="time" required>
-</div>
-</div>
-
-<div>
-<label>Exit Date &amp; Time</label>
-<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
-<input id="exitDate" type="date">
-<input id="exitTime" type="time">
-</div>
-</div>
-
-</div>
-
-<div class="actions">
-<button type="submit" id="saveBtn">Save Vehicle</button>
-<button type="button" id="cancelEdit" class="secondary hidden">Cancel Edit</button>
-</div>
-
-<div class="muted">All fields are entered manually. Exit date and time may be left blank until the vehicle leaves.</div>
-
-</form>
+<section id="vehicleFormPanel" class="panel hidden">
+  <h2 id="vehicleFormTitle">Add Vehicle Entry</h2>
+  <form id="vehicleForm">
+    <div class="grid">
+      <div class="field"><label for="vehicleNumber">Vehicle Number *</label><input id="vehicleNumber" required></div>
+      <div class="field"><label for="vehicleType">Vehicle Type *</label>
+        <select id="vehicleType" required><option value="">Select</option><option>Truck</option><option>Container</option><option>Other</option></select>
+      </div>
+      <div class="field hidden" id="vehicleTypeOtherWrap"><label for="vehicleTypeOther">Other Vehicle Type *</label><input id="vehicleTypeOther"></div>
+      <div class="field"><label for="driverName">Driver Name *</label><input id="driverName" required></div>
+      <div class="field"><label for="driverContact">Driver Contact Number</label><input id="driverContact" inputmode="tel"></div>
+      <div class="field"><label for="purpose">Purpose *</label><select id="purpose" required><option value="">Select</option><option>Loading</option><option>Unloading</option></select></div>
+      <div class="field hidden" id="partyNameWrap"><label for="partyName">Party Name *</label><input id="partyName"></div>
+      <div class="field"><label for="entryDate">Entry Date *</label><input id="entryDate" type="date" required></div>
+      <div class="field"><label for="entryTime">Entry Time *</label><input id="entryTime" type="time" required></div>
+      <div class="field"><label for="exitDate">Exit Date</label><input id="exitDate" type="date"></div>
+      <div class="field"><label for="exitTime">Exit Time</label><input id="exitTime" type="time"></div>
+    </div>
+    <div class="actions"><button id="saveVehicleBtn" type="submit">Save Vehicle</button><button id="cancelEditBtn" type="button" class="secondary hidden">Cancel Edit</button></div>
+    <div id="vehicleMessage" class="message" aria-live="polite"></div>
+  </form>
 </section>
 
 <section class="panel">
-
-<div class="row" style="align-items:center">
-<h2 class="live-title" style="margin:0;flex:1">Live Vehicles</h2>
-<span id="liveCount" class="pill">0 records</span>
-</div>
-
-<div id="notice" class="status">Connecting to shared vehicle records...</div>
-
-<div class="table-wrap">
-<table>
-<thead>
-<tr>
-<th>Sr. No.</th>
-<th>Vehicle Number</th>
-<th>Type</th>
-<th>Driver</th>
-<th>Driver Contact</th>
-<th>Purpose</th>
-<th>Party Name</th>
-<th>Entry Date</th>
-<th>Entry Time</th>
-<th>Exit Date</th>
-<th>Exit Time</th>
-<th id="liveManageHead" class="hidden">Manage</th>
-</tr>
-</thead>
-
-<tbody id="liveVehicleRows">
-<tr><td colspan="11">No live vehicles.</td></tr>
-</tbody>
-</table>
-</div>
+  <h2>Vehicle Register</h2>
+  <input id="search" placeholder="Search by vehicle number, driver, or vehicle type">
+  <div class="tabs">
+    <button id="liveTab" class="active">Live Vehicles</button>
+    <button id="historyTab">Vehicle History</button>
+  </div>
+  <div id="liveSection">
+    <h3 class="live-title">Live Vehicles</h3>
+    <div class="table-wrap"><table><thead><tr>
+      <th>Vehicle Number</th><th>Vehicle Type</th><th>Driver Name</th><th>Driver Contact</th><th>Purpose</th><th>Party Name</th><th>Entry Date &amp; Time</th><th>Exit Date</th><th>Exit Time</th><th>Added By</th><th id="liveManageHead" class="hidden">Manage</th>
+    </tr></thead><tbody id="liveBody"><tr><td colspan="11">Loading...</td></tr></tbody></table></div>
+  </div>
+  <div id="historySection" class="hidden">
+    <h3 class="history-title">Vehicle History</h3>
+    <div class="table-wrap"><table><thead><tr>
+      <th>Vehicle Number</th><th>Vehicle Type</th><th>Driver Name</th><th>Driver Contact</th><th>Purpose</th><th>Party Name</th><th>Entry Date &amp; Time</th><th>Exit Date</th><th>Exit Time</th><th>Added By</th><th id="historyManageHead" class="hidden">Manage</th>
+    </tr></thead><tbody id="historyBody"><tr><td colspan="11">Loading...</td></tr></tbody></table></div>
+  </div>
+  <div id="globalMessage" class="message" aria-live="polite"></div>
 </section>
-
-<section class="panel">
-
-<div class="row" style="align-items:center">
-<h2 class="history-title" style="margin:0;flex:1">Vehicle History</h2>
-<span id="historyCount" class="pill">0 records</span>
 </div>
-
-<div class="table-wrap">
-<table>
-<thead>
-<tr>
-<th>Sr. No.</th>
-<th>Vehicle Number</th>
-<th>Type</th>
-<th>Driver</th>
-<th>Driver Contact</th>
-<th>Purpose</th>
-<th>Party Name</th>
-<th>Entry Date</th>
-<th>Entry Time</th>
-<th>Exit Date</th>
-<th>Exit Time</th>
-<th id="historyManageHead" class="hidden">Manage</th>
-</tr>
-</thead>
-
-<tbody id="historyVehicleRows">
-<tr><td colspan="11">No vehicle history.</td></tr>
-</tbody>
-</table>
-</div>
-</section>
-
-</main>
 
 <script type="module">
-
-import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-
+import { initializeApp, deleteApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {
-getAuth,
-signInWithEmailAndPassword,
-signOut,
-onAuthStateChanged
+  getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged,
+  createUserWithEmailAndPassword, updatePassword, EmailAuthProvider,
+  reauthenticateWithCredential
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-
 import {
-getFirestore,
-collection,
-addDoc,
-getDocs,
-query,
-orderBy,
-updateDoc,
-deleteDoc,
-doc,
-onSnapshot,
-serverTimestamp
+  getFirestore, collection, doc, getDoc, getDocs, addDoc, updateDoc,
+  deleteDoc, query, where, onSnapshot, serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-const firebaseConfig={
-apiKey:"AIzaSyCZJE0yM0iWIS511Lld9dZXnkoE3rNYZus",
-authDomain:"parking-vehicle-management.firebaseapp.com",
-projectId:"parking-vehicle-management",
-storageBucket:"parking-vehicle-management.firebasestorage.app",
-messagingSenderId:"504713834081",
-appId:"1:504713834081:web:707b181f2be13a48ccc420"
+const firebaseConfig = {
+  apiKey: "AIzaSyCZJE0yM0iWIS511Lld9dZXnkoE3rNYZus",
+  authDomain: "parking-vehicle-management.firebaseapp.com",
+  projectId: "parking-vehicle-management",
+  storageBucket: "parking-vehicle-management.firebasestorage.app",
+  messagingSenderId: "504713834081",
+  appId: "1:504713834081:web:707b181f2be13a48ccc420"
 };
 
-const $=id=>document.getElementById(id);
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);const $ = id => document.getElementById(id);
+let currentUser = null;
+let currentRole = null;
+let currentProfile = null;
+let vehicles = [];
+let editingId = null;
+let unsubscribeVehicles = null;
+let currentTab = "live";
 
-[
-"search",
-"vehicleNumber",
-"vehicleTypeOther",
-"driverName",
-"driverContact",
-"partyName"
-].forEach(id => {
-const field=document.getElementById(id);
-
-if(field){
-field.addEventListener("input",function(){
-const start=this.selectionStart;
-const end=this.selectionEnd;
-
-this.value=this.value.toUpperCase();
-
-if(start!==null&&end!==null){
-this.setSelectionRange(start,end);
+function message(id, text, isError=false) {
+  const el = $(id);
+  if (!el) return;
+  el.textContent = text || "";
+  el.className = "message " + (text ? (isError ? "error" : "success") : "");
 }
-});
+function show(el, yes=true) { $(el).classList.toggle("hidden", !yes); }
+function normalizedUsername(value) { return value.trim().toLowerCase(); }
+function staffEmail(username) { return normalizedUsername(username) + "@parking.local"; }
+function userLabel() {
+  if (currentRole === "admin") return "Main Admin";
+  return currentProfile?.username || currentUser?.email?.split("@")[0] || "Staff";
 }
-});
+function isExited(v) { return !!(v.exitDate && v.exitTime); }
+function esc(v) {
+  return String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function setSessionUI() {
+  const loggedIn = !!currentUser;
+  show("showLoginBtn", !loggedIn);
+  show("logoutBtn", loggedIn);
+  show("sessionInfo", loggedIn);
+  $("sessionInfo").textContent = loggedIn ? `Logged in as: ${userLabel()} (${currentRole === "admin" ? "Main Admin" : "Staff"})` : "";
+  show("adminPanel", currentRole === "admin");
+  show("staffPanel", currentRole === "staff");
+  show("vehicleFormPanel", currentRole === "admin" || currentRole === "staff");
+  show("liveManageHead", currentRole === "admin" || currentRole === "staff");
+  show("historyManageHead", currentRole === "admin");
+  renderVehicles();
+}
+function profileNameForRecord() { return userLabel(); }
 
-let db,auth,currentUser=null,isAdmin=false,editingId=null,allRecords=[],unsubscribe=null;
+async function identifyUser(user) {
+  currentUser = user;
+  currentRole = null;
+  currentProfile = null;
+  if (!user) { setSessionUI(); return; }
 
-function message(text,error=true){
-$("message").textContent=text;
-$("message").style.color=error?"#a52b36":"#187044";
+  const adminSnap = await getDoc(doc(db, "admins", user.uid));
+  if (adminSnap.exists() && adminSnap.data().enabled === true) {
+    currentRole = "admin";
+    currentProfile = { username: "Main Admin" };
+  } else {
+    const staffSnap = await getDoc(doc(db, "users", user.uid));
+    if (staffSnap.exists() && staffSnap.data().enabled === true && staffSnap.data().role === "staff") {
+      currentRole = "staff";
+      currentProfile = staffSnap.data();
+    } else {
+      await signOut(auth);
+      currentUser = null;
+      message("loginMessage", "This account is not enabled for the website.", true);
+    }
+  }
+  setSessionUI();
 }
 
-function esc(s){
-return String(s??"").replace(/[&<>"']/g,c=>({
-"&":"&amp;",
-"<":"&lt;",
-">":"&gt;",
-'"':"&quot;",
-"'":"&#39;"
-}[c]));
-}
-
-function render(){
-
-const term=$("search").value.trim().toLowerCase();
-
-/* Keep all records visible */
-const live=allRecords
-.filter(r=>!(r.exitDate&&r.exitTime))
-.sort((a,b)=>{
-const dateA=(a.entryDate||"")+" "+(a.entryTime||"");
-const dateB=(b.entryDate||"")+" "+(b.entryTime||"");
-return dateA.localeCompare(dateB);
+onAuthStateChanged(auth, async user => {
+  try { await identifyUser(user); }
+  catch (e) {
+    console.error(e);
+    message("globalMessage", "Could not verify account access. Please check Firestore rules.", true);
+  }
 });
 
-const history=allRecords
-.filter(r=>Boolean(r.exitDate&&r.exitTime))
-.sort((a,b)=>{
-const dateA=(a.exitDate||"")+" "+(a.exitTime||"");
-const dateB=(b.exitDate||"")+" "+(b.exitTime||"");
-return dateB.localeCompare(dateA);
-});
-
-$("liveCount").textContent=`${live.length} records`;
-$("historyCount").textContent=`${history.length} records`;
-
-const rowHtml=(r,index)=>{
-
-const searchable=[
-r.vehicleNumber,
-r.vehicleType,
-r.driverName,
-r.driverContact,
-r.purpose,
-r.partyName
-].join(" ").toLowerCase();
-
-const isMatch=term!==""&&searchable.includes(term);
-
-const numberColor=isMatch
-?"#1d4ed8"
-:(r.exitDate&&r.exitTime?"#dc2626":"#15803d");
-
-return `<tr class="${isMatch?"search-match":""}">
-<td>${index+1}</td>
-<td style="color:${numberColor};font-weight:700">${esc(r.vehicleNumber)}</td>
-<td>${esc(r.vehicleType)}</td>
-<td>${esc(r.driverName)}</td>
-<td>${esc(r.driverContact||"—")}</td>
-<td>${esc(r.purpose)}</td>
-<td>${esc(r.partyName||"—")}</td>
-<td>${esc(r.entryDate)}</td>
-<td>${esc(r.entryTime)}</td>
-<td>${esc(r.exitDate||"—")}</td>
-<td>${esc(r.exitTime||"—")}</td>
-
-${isAdmin?`<td>
-<div class="actions">
-<button class="secondary" data-edit="${r.id}">Edit</button>
-<button class="danger" data-delete="${r.id}">Delete</button>
-</div>
-</td>`:""}
-
-</tr>`;
+$("showLoginBtn").onclick = () => show("loginPanel", true);
+$("adminLoginBtn").onclick = async () => {
+  message("loginMessage", "Signing in...");
+  try {
+    await signInWithEmailAndPassword(auth, $("adminEmail").value.trim(), $("adminPassword").value);
+    $("adminPassword").value = "";
+    show("loginPanel", false);
+    message("loginMessage", "");
+  } catch (e) { message("loginMessage", "Login failed. Check admin email and password.", true); }
+};
+$("staffLoginBtn").onclick = async () => {
+  const username = normalizedUsername($("staffUsernameLogin").value);
+  const password = $("staffPasswordLogin").value;
+  if (!/^[a-z0-9._-]{3,30}$/.test(username)) {
+    message("loginMessage", "Enter a valid username (3–30 letters, numbers, dot, underscore or hyphen).", true); return;
+  }
+  try {
+    await signInWithEmailAndPassword(auth, staffEmail(username), password);
+    $("staffPasswordLogin").value = "";
+    show("loginPanel", false);
+    message("loginMessage", "");
+  } catch (e) { message("loginMessage", "Staff login failed. Check username and password.", true); }
+};
+$("logoutBtn").onclick = async () => {
+  await signOut(auth);
+  show("loginPanel", false);
+  closePanels();
 };
 
-const empty=label=>`<tr>
-<td colspan="${isAdmin?12:11}" class="muted">${label}</td>
-</tr>`;
+function closePanels() {
+  ["addUserPanel","usersPanel","changePasswordPanel"].forEach(id => show(id,false));
+}
+$("addUserBtn").onclick = () => {
+  closePanels(); $("newUsername").value = ""; $("newUserPassword").value = "";
+  message("addUserMessage",""); show("addUserPanel",true);
+};
+$("cancelAddUserBtn").onclick = () => show("addUserPanel",false);
+$("deleteUserBtn").onclick = async () => {
+  closePanels(); show("usersPanel",true); message("usersMessage","Loading users...");
+  await loadUsers();
+};
+$("closeUsersBtn").onclick = () => show("usersPanel",false);
 
-$("liveVehicleRows").innerHTML=live.length
-?live.map((r,index)=>rowHtml(r,index)).join("")
-:empty("No live vehicles found.");
-
-$("historyVehicleRows").innerHTML=history.length
-?history.map((r,index)=>rowHtml(r,index)).join("")
-:empty("No vehicle history found.");
-
-$("liveManageHead").classList.toggle("hidden",!isAdmin);
-$("historyManageHead").classList.toggle("hidden",!isAdmin);
-
+async function loadUsers() {
+  try {
+    const snap = await getDocs(collection(db,"users"));
+    const list = $("usersList");
+    const docs = snap.docs.filter(d => d.data().role === "staff");
+    if (!docs.length) { list.innerHTML = '<p class="muted">No staff users found.</p>'; message("usersMessage",""); return; }
+    list.innerHTML = docs.map(d => {
+      const u = d.data();
+      const active = u.enabled === true;
+      return `<div class="user-row"><span><strong>${esc(u.username || "Unnamed user")}</strong> <span class="status-pill ${active?"":"off"}">${active?"Active":"Deactivated"}</span></span>
+      ${active ? `<button class="danger" data-deactivate="${esc(d.id)}">Delete User</button>` : `<button class="secondary" data-activate="${esc(d.id)}">Reactivate</button>`}</div>`;
+    }).join("");
+    list.querySelectorAll("[data-deactivate]").forEach(btn => btn.onclick = () => deactivateUser(btn.dataset.deactivate));
+    list.querySelectorAll("[data-activate]").forEach(btn => btn.onclick = () => reactivateUser(btn.dataset.activate));
+    message("usersMessage","");
+  } catch (e) { console.error(e); message("usersMessage","Could not load users. Check Firestore rules.",true); }
+}
+async function deactivateUser(uid) {
+  if (!confirm("Deactivate this user's access to the website? Existing vehicle records will remain.")) return;
+  try {
+    await updateDoc(doc(db,"users",uid), {enabled:false, updatedAt:serverTimestamp()});
+    await loadUsers();
+  } catch(e) { message("usersMessage","Could not deactivate user.",true); }
+}
+async function reactivateUser(uid) {
+  if (!confirm("Reactivate this user's access?")) return;
+  try { await updateDoc(doc(db,"users",uid), {enabled:true, updatedAt:serverTimestamp()}); await loadUsers(); }
+  catch(e) { message("usersMessage","Could not reactivate user.",true); }
 }
 
-function syncConditionalFields(){
-
-$("vehicleTypeOtherWrap").classList.toggle("hidden",$("vehicleType").value!=="Other");
-
-$("vehicleTypeOther").required=$("vehicleType").value==="Other";
-
-$("partyNameWrap").classList.toggle("hidden",$("purpose").value!=="Unloading");
-
+$("createUserBtn").onclick = async () => {
+  const username = normalizedUsername($("newUsername").value);
+  const password = $("newUserPassword").value;
+  if (!/^[a-z0-9._-]{3,30}$/.test(username)) {
+    message("addUserMessage","Username must be 3–30 characters: letters, numbers, dot, underscore or hyphen.",true); return;
+  }
+  if (password.length < 6) { message("addUserMessage","Password must be at least 6 characters.",true); return; }
+  $("createUserBtn").disabled = true;
+  message("addUserMessage","Creating user...");
+  let secondaryApp = null;
+  try {
+    const duplicate = await getDocs(query(collection(db,"users"),where("username","==",username)));
+    if (!duplicate.empty) throw new Error("USERNAME_EXISTS");
+    secondaryApp = initializeApp(firebaseConfig, "staff-create-" + Date.now());
+    const secondaryAuth = getAuth(secondaryApp);
+    const credential = await createUserWithEmailAndPassword(secondaryAuth, staffEmail(username), password);
+    await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js").then(({setDoc}) =>
+      setDoc(doc(db,"users",credential.user.uid), {
+        username, role:"staff", enabled:true, createdAt:serverTimestamp()
+      })
+    );
+    $("newUsername").value = ""; $("newUserPassword").value = "";
+    show("addUserPanel",false);
+    show("usersPanel",true);
+    await loadUsers();
+    message("globalMessage",`User "${username}" created successfully.`);
+  } catch(e) {
+    console.error(e);
+    const msg = e.message === "USERNAME_EXISTS" ? "This username already exists." :
+      e.code === "auth/email-already-in-use" ? "This username is already in use." :
+      "Could not create user. Check internet connection and Firestore rules.";
+    message("addUserMessage",msg,true);
+  } finally {
+    if (secondaryApp) { try { await deleteApp(secondaryApp); } catch(e) {} }
+    $("createUserBtn").disabled = false;
+  }
+};function openPasswordPanel() {
+  closePanels(); $("currentPassword").value = ""; $("newPassword").value = "";
+  message("passwordMessage",""); show("changePasswordPanel",true);
 }
-
-function resetForm(){
-
-editingId=null;
-$("vehicleForm").reset();
-syncConditionalFields();
-
-$("formTitle").textContent="Add Vehicle Entry";
-$("saveBtn").textContent="Save Vehicle";
-$("cancelEdit").classList.add("hidden");
-
-}
-
-function showAdmin(on){
-
-$("adminPanel").classList.toggle("hidden",!on);
-render();
-
-}
-
-async function loadAdminRole(user){
-
-const response=await getDocs(query(collection(db,"admins")));
-
-return response.docs.some(d=>d.id===user.uid&&d.data().enabled===true);
-
-}
-
-const app=initializeApp(firebaseConfig);
-
-auth=getAuth(app);
-db=getFirestore(app);
-
-onAuthStateChanged(auth,async user=>{
-
-currentUser=user;
-isAdmin=false;
-
-if(user){
-try{
-isAdmin=await loadAdminRole(user);
-}catch(e){
-message("Could not verify admin access. Check Firestore rules.");
-}
-}
-
-if(isAdmin){
-$("loginPanel").classList.add("hidden");
-}
-
-$("showLogin").classList.toggle("hidden",isAdmin);
-$("topLogoutBtn").classList.toggle("hidden",!isAdmin);
-
-showAdmin(isAdmin);
-
-$("notice").textContent=isAdmin
-?"Admin mode: you can add, edit and delete vehicle records."
-:"Public mode: records are view-only.";
-
-if(unsubscribe)unsubscribe();
-
-unsubscribe=onSnapshot(
-query(collection(db,"vehicles"),orderBy("createdAt","desc")),
-
-snap=>{
-allRecords=snap.docs.map(d=>({id:d.id,...d.data()}));
-render();
-},
-
-err=>{
-$("notice").textContent="Could not load records. Check Firestore setup and rules.";
-}
-
-);
-
-});
-
-$("showLogin").onclick=()=>{
-$("loginPanel").classList.toggle("hidden");
+$("adminChangePasswordBtn").onclick = openPasswordPanel;
+$("staffChangePasswordBtn").onclick = openPasswordPanel;
+$("cancelPasswordBtn").onclick = () => show("changePasswordPanel",false);
+$("savePasswordBtn").onclick = async () => {
+  const oldPass = $("currentPassword").value, newPass = $("newPassword").value;
+  if (newPass.length < 6) { message("passwordMessage","New password must be at least 6 characters.",true); return; }
+  try {
+    const credential = EmailAuthProvider.credential(currentUser.email, oldPass);
+    await reauthenticateWithCredential(currentUser, credential);
+    await updatePassword(currentUser, newPass);
+    $("currentPassword").value = ""; $("newPassword").value = "";
+    show("changePasswordPanel",false);
+    message("globalMessage","Password updated successfully.");
+  } catch(e) {
+    console.error(e);
+    message("passwordMessage","Password update failed. Check your current password and try again.",true);
+  }
 };
 
-$("loginBtn").onclick=async()=>{
-
-try{
-
-await signInWithEmailAndPassword(
-auth,
-$("email").value.trim(),
-$("password").value
-);
-
-message("Login successful.",false);
-
-}catch(e){
-
-message("Login failed. Check admin email and password.");
-
+function syncConditionalFields() {
+  const other = $("vehicleType").value === "Other";
+  const unloading = $("purpose").value === "Unloading";
+  show("vehicleTypeOtherWrap",other); $("vehicleTypeOther").required = other;
+  show("partyNameWrap",unloading); $("partyName").required = unloading;
 }
+$("vehicleType").onchange = syncConditionalFields;
+$("purpose").onchange = syncConditionalFields;
 
+function vehicleTypeLabel(v) { return v.vehicleType === "Other" ? (v.vehicleTypeOther || "Other") : (v.vehicleType || ""); }
+function rowHtml(v,id,history=false) {
+  const own = currentRole === "staff" && v.createdBy === currentUser?.uid;
+  let controls = "";
+  if (currentRole === "admin") {
+    controls = `<button data-edit="${esc(id)}">Edit</button><button class="danger" data-delete="${esc(id)}">Delete</button>`;
+  } else if (currentRole === "staff") {
+    if (!history && own) controls += `<button data-edit="${esc(id)}">Edit</button><button class="danger" data-delete="${esc(id)}">Delete</button>`;
+    if (!history) controls += `<button class="secondary" data-exit="${esc(id)}">Exit</button>`;
+  }
+  const entry = `${esc(v.entryDate || "")}${v.entryTime ? " " + esc(v.entryTime) : ""}`;
+  return `<tr>
+    <td>${esc(v.vehicleNumber)}</td><td>${esc(vehicleTypeLabel(v))}</td><td>${esc(v.driverName)}</td>
+    <td>${esc(v.driverContact)}</td><td>${esc(v.purpose)}</td><td>${esc(v.partyName)}</td>
+    <td>${entry}</td><td>${esc(v.exitDate)}</td><td>${esc(v.exitTime)}</td>
+    <td>${esc(v.createdByName || "Existing record")}</td>
+    ${currentRole ? `<td>${controls}</td>` : ""}
+  </tr>`;
+}
+function renderVehicles() {
+  const term = $("search").value.trim().toLowerCase();
+  const matches = vehicles.filter(v => [v.vehicleNumber,v.driverName,v.vehicleType,vehicleTypeLabel(v)]
+    .some(x => String(x || "").toLowerCase().includes(term)));
+  const live = matches.filter(v => !isExited(v));
+  const history = matches.filter(isExited);
+  $("liveBody").innerHTML = live.length ? live.map(v=>rowHtml(v,v.id,false)).join("") :
+    `<tr><td colspan="${currentRole?11:10}">No live vehicles found.</td></tr>`;
+  $("historyBody").innerHTML = history.length ? history.map(v=>rowHtml(v,v.id,true)).join("") :
+    `<tr><td colspan="${currentRole?11:10}">No vehicle history found.</td></tr>`;
+  document.querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>editVehicle(b.dataset.edit));
+  document.querySelectorAll("[data-delete]").forEach(b=>b.onclick=()=>removeVehicle(b.dataset.delete));
+  document.querySelectorAll("[data-exit]").forEach(b=>b.onclick=()=>recordExit(b.dataset.exit));
+}
+function watchVehicles() {
+  if (unsubscribeVehicles) unsubscribeVehicles();
+  unsubscribeVehicles = onSnapshot(collection(db,"vehicles"), snap => {
+    vehicles = snap.docs.map(d=>({id:d.id,...d.data()}));
+    renderVehicles();
+  }, err => { console.error(err); message("globalMessage","Could not load vehicles. Check Firestore rules.",true); });
+}
+$("search").oninput = renderVehicles;
+$("liveTab").onclick = () => {
+  currentTab="live"; show("liveSection",true); show("historySection",false);
+  $("liveTab").classList.add("active"); $("historyTab").classList.remove("active");
+};
+$("historyTab").onclick = () => {
+  currentTab="history"; show("liveSection",false); show("historySection",true);
+  $("historyTab").classList.add("active"); $("liveTab").classList.remove("active");
 };
 
-$("topLogoutBtn").onclick=async()=>{
-
-try{
-await signOut(auth);
-resetForm();
-$("loginPanel").classList.add("hidden");
-message("Logged out.",false);
-}catch(e){
-message("Could not log out.");
+function resetVehicleForm() {
+  $("vehicleForm").reset(); editingId=null; syncConditionalFields();
+  $("vehicleFormTitle").textContent="Add Vehicle Entry";
+  $("saveVehicleBtn").textContent="Save Vehicle"; show("cancelEditBtn",false);
 }
+function editVehicle(id) {
+  const v=vehicles.find(x=>x.id===id); if(!v) return;
+  if (currentRole==="staff" && (v.createdBy!==currentUser.uid || isExited(v))) {
+    message("globalMessage","Staff can edit only their own live vehicle entries.",true); return;
+  }
+  editingId=id;
+  $("vehicleNumber").value=v.vehicleNumber||"";
+  $("vehicleType").value=v.vehicleType||"";
+  $("vehicleTypeOther").value=v.vehicleTypeOther||"";
+  $("driverName").value=v.driverName||"";
+  $("driverContact").value=v.driverContact||"";
+  $("purpose").value=v.purpose||"";
+  $("partyName").value=v.partyName||"";
+  $("entryDate").value=v.entryDate||"";
+  $("entryTime").value=v.entryTime||"";
+  $("exitDate").value=v.exitDate||"";
+  $("exitTime").value=v.exitTime||"";
+  syncConditionalFields();
+  $("vehicleFormTitle").textContent="Edit Vehicle Entry";
+  $("saveVehicleBtn").textContent="Update Vehicle"; show("cancelEditBtn",true);
+  $("vehicleFormPanel").scrollIntoView({behavior:"smooth"});
+}
+$("cancelEditBtn").onclick=resetVehicleForm;
 
+$("vehicleForm").onsubmit=async e=>{
+  e.preventDefault();
+  if(!currentUser || !currentRole) return;
+  const type=$("vehicleType").value, purpose=$("purpose").value;
+  const data={
+    vehicleNumber:$("vehicleNumber").value.trim().toUpperCase(),
+    vehicleType:type,
+    vehicleTypeOther:type==="Other"?$("vehicleTypeOther").value.trim().toUpperCase():"",
+    driverName:$("driverName").value.trim().toUpperCase(),
+    driverContact:$("driverContact").value.trim(),
+    purpose,
+    partyName:purpose==="Unloading"?$("partyName").value.trim().toUpperCase():"",
+    entryDate:$("entryDate").value,
+    entryTime:$("entryTime").value,
+    exitDate:$("exitDate").value,
+    exitTime:$("exitTime").value,
+    updatedAt:serverTimestamp()
+  };
+  if ((data.exitDate && !data.exitTime) || (!data.exitDate && data.exitTime)) {
+    message("vehicleMessage","Enter both Exit Date and Exit Time, or leave both blank.",true); return;
+  }
+  try {
+    if(editingId) {
+      const old=vehicles.find(v=>v.id===editingId);
+      if(currentRole==="staff" && (!old || old.createdBy!==currentUser.uid || isExited(old))) throw new Error("NOT_ALLOWED");
+      await updateDoc(doc(db,"vehicles",editingId),data);
+      message("vehicleMessage","Vehicle updated successfully.");
+    } else {
+      await addDoc(collection(db,"vehicles"),{
+        ...data, createdBy:currentUser.uid, createdByName:profileNameForRecord(),
+        createdAt:serverTimestamp()
+      });
+      message("vehicleMessage","Vehicle added successfully.");
+    }
+    resetVehicleForm();
+  } catch(err) {
+    console.error(err);
+    message("vehicleMessage",err.message==="NOT_ALLOWED"?"You can edit only your own live entries.":"Could not save vehicle. Check Firestore rules.",true);
+  }
 };
-
-$("vehicleType").addEventListener("change",syncConditionalFields);
-$("purpose").addEventListener("change",syncConditionalFields);
-$("search").addEventListener("input",render);
-
-syncConditionalFields();
-
-$("vehicleForm").addEventListener("submit",async e=>{
-
-e.preventDefault();
-
-if(!isAdmin)return;
-
-const typeChoice=$("vehicleType").value;
-const purpose=$("purpose").value;
-
-const data={
-
-vehicleNumber:$("vehicleNumber").value.trim().toUpperCase(),
-
-vehicleType:typeChoice==="Other"
-?$("vehicleTypeOther").value.trim().toUpperCase()
-:typeChoice.toUpperCase(),
-
-vehicleTypeOption:typeChoice.toUpperCase(),
-
-vehicleTypeOther:typeChoice==="Other"
-?$("vehicleTypeOther").value.trim().toUpperCase()
-:"",
-
-driverName:$("driverName").value.trim().toUpperCase(),
-
-driverContact:$("driverContact").value.trim(),
-
-purpose:purpose.toUpperCase(),
-
-partyName:purpose==="Unloading"
-?$("partyName").value.trim().toUpperCase()
-:"",
-
-entryDate:$("entryDate").value,
-entryTime:$("entryTime").value,
-exitDate:$("exitDate").value,
-exitTime:$("exitTime").value,
-
-updatedAt:serverTimestamp()
-
-};
-
-try{
-
-if(editingId){
-
-await updateDoc(doc(db,"vehicles",editingId),data);
-
-}else{
-
-await addDoc(collection(db,"vehicles"),{
-...data,
-createdAt:serverTimestamp(),
-createdBy:currentUser.uid
-});
-
+async function removeVehicle(id) {
+  const v=vehicles.find(x=>x.id===id); if(!v) return;
+  if(currentRole==="staff" && (v.createdBy!==currentUser.uid || isExited(v))) {
+    message("globalMessage","You can delete only your own live entries.",true); return;
+  }
+  if(!confirm("Delete this vehicle record?")) return;
+  try { await deleteDoc(doc(db,"vehicles",id)); message("globalMessage","Vehicle record deleted."); }
+  catch(e) { message("globalMessage","Could not delete record. Check permissions.",true); }
+}
+async function recordExit(id) {
+  const v=vehicles.find(x=>x.id===id); if(!v || isExited(v)) return;
+  const d=prompt("Enter Exit Date (YYYY-MM-DD):");
+  if(!d) return;
+  const t=prompt("Enter Exit Time (HH:MM):");
+  if(!t) return;
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(d) || !/^\d{2}:\d{2}$/.test(t)) {
+    message("globalMessage","Please use date YYYY-MM-DD and time HH:MM.",true); return;
+  }
+  try {
+    await updateDoc(doc(db,"vehicles",id),{
+      exitDate:d,exitTime:t,exitBy:currentUser.uid,exitAt:serverTimestamp(),updatedAt:serverTimestamp()
+    });
+    message("globalMessage","Vehicle exit recorded.");
+  } catch(e) { console.error(e); message("globalMessage","Could not record exit. Check Firestore rules.",true); }
 }
 
-resetForm();
-message("Vehicle record saved.",false);
-
-}catch(err){
-
-message("Could not save. Check internet connection and Firestore rules.");
-
-}
-
-});
-
-$("cancelEdit").onclick=resetForm;
-
-const handleVehicleRowClick=async e=>{
-
-const edit=e.target.dataset.edit;
-const del=e.target.dataset.delete;
-
-if(edit){
-
-const r=allRecords.find(x=>x.id===edit);
-if(!r)return;
-
-editingId=edit;
-
-$("vehicleNumber").value=r.vehicleNumber||"";
-
-const knownType=["Truck","Container"].includes(r.vehicleType)
-?r.vehicleType
-:(r.vehicleTypeOption||"Other");
-
-$("vehicleType").value=knownType;
-
-$("vehicleTypeOther").value=
-r.vehicleTypeOther||
-(knownType==="Other"?(r.vehicleType||""):"");
-
-$("driverName").value=r.driverName||"";
-$("driverContact").value=r.driverContact||"";
-$("purpose").value=r.purpose||"Loading";
-$("partyName").value=r.partyName||"";
-
-for(const k of ["entryDate","entryTime","exitDate","exitTime"]){
-$(k).value=r[k]||"";
-}
-
-syncConditionalFields();
-
-$("formTitle").textContent="Edit Vehicle Entry";
-$("saveBtn").textContent="Update Vehicle";
-$("cancelEdit").classList.remove("hidden");
-
-window.scrollTo({top:0,behavior:"smooth"});
-
-}
-
-if(del && confirm("Delete this vehicle record?")){
-
-try{
-
-await deleteDoc(doc(db,"vehicles",del));
-message("Record deleted.",false);
-
-}catch(err){
-
-message("Could not delete record.");
-
-}
-
-}
-
-};
-
-$("liveVehicleRows").addEventListener("click",handleVehicleRowClick);
-$("historyVehicleRows").addEventListener("click",handleVehicleRowClick);
-
+watchVehicles();
 </script>
 </body>
 </html>
+        
